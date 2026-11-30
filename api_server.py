@@ -24,8 +24,10 @@ from app.auth import (
     get_current_user,
     get_password_hash,
 )
+from app.cost_calculator import calculate_total
 from app.database import Chat, Message, SessionLocal, User, get_db
 from app.pricing import lookup_price, parse_discount
+from app.projected_cost import projected_cost
 from app.storage import BaseStorage, build_object_key, build_storage
 from app.usage import average_cost_per_request
 from observability.cloudwatch import configure_cloudwatch_logging
@@ -542,6 +544,16 @@ def usage_price(sku: str = "standard"):
 @app.get("/api/usage/discount")
 def usage_discount(value: str = "10"):
     return {"discount_percent": parse_discount(value)}
+
+
+@app.get("/api/usage/projected-cost")
+def usage_projected_cost(total_cost_usd: float = 12.5, months: int = 12):
+    return {"projected_cost_usd": projected_cost(total_cost_usd, months)}
+
+
+@app.get("/api/usage/calculate")
+def usage_calculate(base_cents: int = 100, addon: str = "25"):
+    return {"total_cents": calculate_total(base_cents, addon)}
 
 
 @app.get("/healthz")
