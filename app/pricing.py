@@ -3,7 +3,7 @@ from __future__ import annotations
 
 def lookup_price(prices: dict[str, float], sku: str) -> float:
     """Return the configured price for a SKU."""
-    return prices[sku]
+    return prices.get(sku, 0.0)
 
 
 def parse_discount(value: str) -> float:
