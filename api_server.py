@@ -25,6 +25,7 @@ from app.auth import (
     get_password_hash,
 )
 from app.database import Chat, Message, SessionLocal, User, get_db
+from app.pricing import lookup_price, parse_discount
 from app.storage import BaseStorage, build_object_key, build_storage
 from app.usage import average_cost_per_request
 from observability.cloudwatch import configure_cloudwatch_logging
@@ -528,6 +529,19 @@ def usage_average_cost(total_cost_usd: float = 0.0, request_count: int = 0):
     return {
         "average_cost_usd": average_cost_per_request(total_cost_usd, request_count)
     }
+
+
+@app.get("/api/usage/price")
+def usage_price(sku: str = "standard"):
+    return {
+        "sku": sku,
+        "price": lookup_price({"standard": 10.0, "pro": 25.0}, sku),
+    }
+
+
+@app.get("/api/usage/discount")
+def usage_discount(value: str = "10"):
+    return {"discount_percent": parse_discount(value)}
 
 
 @app.get("/healthz")
